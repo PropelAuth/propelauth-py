@@ -17,10 +17,15 @@ OPTIONS = {
 
 
 def _validate_access_token_and_get_user(access_token, token_verification_metadata):
-    verifier_keys = [key for key in [token_verification_metadata.verifier_key, token_verification_metadata.fallback_verifier_key] if key]
-    should_fallback = len(verifier_keys) > 1
+    # The primary key is always tried, even if it is unset, so that a missing key
+    # fails verification instead of skipping it. The fallback key is only tried when
+    # the primary key rejects the token's signature (e.g. during a key rotation).
+    verifier_keys = [token_verification_metadata.verifier_key]
+    if token_verification_metadata.fallback_verifier_key:
+        verifier_keys.append(token_verification_metadata.fallback_verifier_key)
 
-    for verifier_key in verifier_keys:
+    for index, verifier_key in enumerate(verifier_keys):
+        has_remaining_keys = index < len(verifier_keys) - 1
         try:
             decoded_token = jwt.decode(
                 access_token,
@@ -31,19 +36,11 @@ def _validate_access_token_and_get_user(access_token, token_verification_metadat
                 leeway=datetime.timedelta(seconds=60),
             )
             return _to_user(decoded_token)
-        except jwt.InvalidSignatureError as e:
-            if should_fallback:
-                should_fallback = False
+        except UnauthorizedException:
+            raise
+        except Exception as e:
+            if has_remaining_keys and isinstance(e, jwt.InvalidSignatureError):
                 continue
-            else:
-                if should_log_exceptions():
-                    get_logger().exception(
-                        "Invalid signature for access token"
-                    )
-                raise UnauthorizedException.invalid_access_token()
-        except UnauthorizedException as e:
-            raise e
-        except Exception:
             if should_log_exceptions():
                 get_logger().exception(
                     "An error occurred while validating the access token"
