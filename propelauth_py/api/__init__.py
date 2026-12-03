@@ -6,7 +6,9 @@ from uuid import UUID
 BACKEND_API_BASE_URL = "https://propelauth-api.com"
 
 TokenVerificationMetadata = namedtuple(
-    "TokenVerificationMetadata", ["verifier_key", "issuer"]
+    "TokenVerificationMetadata",
+    ["verifier_key", "issuer", "fallback_verifier_key"],
+    defaults=[None],  # only fallback_verifier_key is optional
 )
 
 from requests.auth import AuthBase
