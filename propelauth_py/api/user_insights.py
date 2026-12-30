@@ -21,6 +21,7 @@ from propelauth_py.types.user_insights import (
 from propelauth_py.api import (
     _ApiKeyAuth,
     _format_params,
+    _is_valid_path_segment_name,
     BACKEND_API_BASE_URL,
     _auth_hostname_header,
     _get_async_headers
@@ -40,6 +41,9 @@ def _fetch_user_report(
         page_size: Optional[int],
         page_number: Optional[int],
     ) -> UserReport:
+    if not _is_valid_path_segment_name(report_key.value):
+        raise ValueError("report_key is not a valid report type")
+
     url = BASE_ENDPOINT_URL + "/user_report/" + report_key.value
     params = {
         "page_size": page_size,
@@ -99,6 +103,9 @@ async def _fetch_user_report_async(
     page_size: Optional[int],
     page_number: Optional[int],
 ) -> UserReport:
+    if not _is_valid_path_segment_name(report_key.value):
+        raise ValueError("report_key is not a valid report type")
+
     url = BASE_ENDPOINT_URL + "/user_report/" + report_key.value
     params = {
         "page_size": page_size,
@@ -155,6 +162,9 @@ def _fetch_org_report(
         page_size: Optional[int],
         page_number: Optional[int],
     ) -> OrgReport:
+    if not _is_valid_path_segment_name(report_key.value):
+        raise ValueError("report_key is not a valid report type")
+
     url = BASE_ENDPOINT_URL + "/org_report/" + report_key.value
     params = {
         "page_size": page_size,
@@ -215,6 +225,9 @@ async def _fetch_org_report_async(
     page_size: Optional[int],
     page_number: Optional[int],
 ) -> OrgReport:
+    if not _is_valid_path_segment_name(report_key.value):
+        raise ValueError("report_key is not a valid report type")
+
     url = BASE_ENDPOINT_URL + "/org_report/" + report_key.value
     params = {
         "page_size": page_size,
@@ -272,6 +285,9 @@ def _fetch_chart_metric_data(
     start_date: Optional[date],
     end_date: Optional[date],
 ) -> ChartData:
+    if not _is_valid_path_segment_name(chart_metric.value):
+        raise ValueError("chart_metric is not a valid chart metric")
+
     url = BASE_ENDPOINT_URL + "/chart_metrics/" + chart_metric.value
     params = {
         "cadence": cadence.value if cadence else None,
@@ -319,6 +335,9 @@ async def _fetch_chart_metric_data_async(
     start_date: Optional[date],
     end_date: Optional[date],
 ) -> ChartData:
+    if not _is_valid_path_segment_name(chart_metric.value):
+        raise ValueError("chart_metric is not a valid chart metric")
+
     url = BASE_ENDPOINT_URL + "/chart_metrics/" + chart_metric.value
     params = {
         "cadence": cadence.value if cadence else None,

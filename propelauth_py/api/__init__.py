@@ -1,3 +1,4 @@
+import re
 from collections import namedtuple
 from typing import Dict
 from enum import Enum
@@ -79,6 +80,14 @@ def _is_valid_hex(identifier):
         return True
     except ValueError:
         return False
+
+
+# Fixed route names such as "google" or "top_inviter".
+_PATH_SEGMENT_NAME_REGEX = re.compile(r"[a-zA-Z_-]+")
+
+
+def _is_valid_path_segment_name(name):
+    return isinstance(name, str) and _PATH_SEGMENT_NAME_REGEX.fullmatch(name) is not None
 
 
 def _auth_hostname_header(auth_hostname: str) -> Dict[str, str]:

@@ -6,6 +6,7 @@ from propelauth_py.api import (
     _ApiKeyAuth,
     _auth_hostname_header,
     _format_params,
+    _is_valid_id,
     _get_async_headers,
 )
 from propelauth_py.errors import (
@@ -32,6 +33,9 @@ def _fetch_org_scim_groups(
     page_size=10,
     page_number=0,
 ) -> ScimGroupResultPage:
+    if not _is_valid_id(org_id):
+        raise RuntimeError("Organization not found")
+
     url = f"{SCIM_ENDPOINT_URL}/{org_id}/groups"
     params = {"page_size": page_size, "page_number": page_number, "user_id": user_id}
 
@@ -79,6 +83,8 @@ async def _fetch_org_scim_groups_async(
     page_size=10,
     page_number=0,
 ) -> ScimGroupResultPage:
+    if not _is_valid_id(org_id):
+        raise RuntimeError("Organization not found")
 
     url = f"{SCIM_ENDPOINT_URL}/{org_id}/groups"
     
@@ -131,6 +137,11 @@ def _fetch_scim_group(
     members_page_size=10,
     members_page_number=0,
 ) -> ScimGroup:
+    if not _is_valid_id(org_id):
+        raise RuntimeError("Organization not found")
+    if not _is_valid_id(group_id):
+        raise RuntimeError("Organization not found")
+
     url = f"{SCIM_ENDPOINT_URL}/{org_id}/groups/{group_id}"
     
     params = {
@@ -180,6 +191,10 @@ async def _fetch_scim_group_async(
     members_page_size=10,
     members_page_number=0,
 ) -> ScimGroup:
+    if not _is_valid_id(org_id):
+        raise RuntimeError("Organization not found")
+    if not _is_valid_id(group_id):
+        raise RuntimeError("Organization not found")
 
     url = f"{SCIM_ENDPOINT_URL}/{org_id}/groups/{group_id}"
     

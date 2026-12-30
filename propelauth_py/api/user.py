@@ -8,6 +8,7 @@ from propelauth_py.api import (
     _ApiKeyAuth,
     _format_params,
     _is_valid_id,
+    _is_valid_path_segment_name,
     BACKEND_API_BASE_URL,
     _auth_hostname_header,
     _get_async_headers,
@@ -789,6 +790,9 @@ def _deserialize_mfa_setup(mfa_data: Optional[Dict[str, Any]]) -> Optional[Union
 def _fetch_user_mfa_methods(
     auth_hostname, integration_api_key, user_id
 ) -> Optional[FetchUserMfaMethodsResponse]:
+    if not _is_valid_id(user_id):
+        return None
+
     response = requests.get(
         url=f"{USER_ENDPOINT_URL}/{user_id}/mfa",
         auth=_ApiKeyAuth(integration_api_key),
@@ -816,6 +820,9 @@ async def _fetch_user_mfa_methods_async(
     integration_api_key,
     user_id,
 ) -> Optional[FetchUserMfaMethodsResponse]:
+    if not _is_valid_id(user_id):
+        return None
+
     headers = _get_async_headers(auth_hostname, integration_api_key)
 
     response = await httpx_client.get(
@@ -842,6 +849,9 @@ async def _fetch_user_mfa_methods_async(
 def _fetch_user_oauth_tokens(
     auth_hostname, integration_api_key, user_id
 ) -> Optional[SocialLoginTokensResponse]:
+    if not _is_valid_id(user_id):
+        return None
+
     response = requests.get(
         url=f"{USER_ENDPOINT_URL}/{user_id}/oauth_token",
         auth=_ApiKeyAuth(integration_api_key),
@@ -873,6 +883,9 @@ def _fetch_user_oauth_tokens(
 async def _fetch_user_oauth_tokens_async(
     httpx_client: httpx.AsyncClient, auth_hostname, integration_api_key, user_id
 ) -> Optional[SocialLoginTokensResponse]:
+    if not _is_valid_id(user_id):
+        return None
+
     headers = _get_async_headers(auth_hostname, integration_api_key)
 
     response = await httpx_client.get(
@@ -905,6 +918,11 @@ async def _fetch_user_oauth_tokens_async(
 def _fetch_fresh_token_from_provider(
     auth_hostname, integration_api_key, user_id, provider: SocialLoginTokenProvider
 ) -> Optional[SocialLoginToken]:
+    if not _is_valid_id(user_id):
+        return None
+    if not _is_valid_path_segment_name(provider):
+        raise ValueError("provider is not a valid provider name")
+
     response = requests.get(
         url=f"{USER_ENDPOINT_URL}/{user_id}/{provider}/fresh_token",
         auth=_ApiKeyAuth(integration_api_key),
@@ -933,6 +951,11 @@ def _fetch_fresh_token_from_provider(
 async def _fetch_fresh_token_from_provider_async(
     httpx_client: httpx.AsyncClient, auth_hostname, integration_api_key, user_id, provider: SocialLoginTokenProvider
 ) -> Optional[SocialLoginToken]:
+    if not _is_valid_id(user_id):
+        return None
+    if not _is_valid_path_segment_name(provider):
+        raise ValueError("provider is not a valid provider name")
+
     headers = _get_async_headers(auth_hostname, integration_api_key)
 
     response = await httpx_client.get(
