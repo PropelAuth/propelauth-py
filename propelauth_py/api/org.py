@@ -65,6 +65,7 @@ def _fetch_org(auth_hostname, integration_api_key, org_id) -> Optional[Organizat
         password_rotation_enabled=json_response.get('password_rotation_enabled'),
         password_rotation_history_size=json_response.get('password_rotation_history_size'),
         password_rotation_period=json_response.get('password_rotation_period'),
+        require_2fa_by=json_response.get('require_2fa_by'),
     )
     
 async def _fetch_org_async(
@@ -115,6 +116,7 @@ async def _fetch_org_async(
         password_rotation_enabled=json_response.get('password_rotation_enabled'),
         password_rotation_history_size=json_response.get('password_rotation_history_size'),
         password_rotation_period=json_response.get('password_rotation_period'),
+        require_2fa_by=json_response.get('require_2fa_by'),
     )
 
 
@@ -163,6 +165,7 @@ def _fetch_org_by_query(
             metadata=key.get('metadata'),
             custom_role_mapping_name=key.get('custom_role_mapping_name'),
             created_at=key.get('created_at'),
+            require_2fa_by=key.get('require_2fa_by'),
         )
         for key in json_response.get('orgs')
     ]
@@ -229,6 +232,7 @@ async def _fetch_org_by_query_async(
             metadata=key.get('metadata'),
             custom_role_mapping_name=key.get('custom_role_mapping_name'),
             created_at=key.get('created_at'),
+            require_2fa_by=key.get('require_2fa_by'),
         )
         for key in json_response.get('orgs')
     ]

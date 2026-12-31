@@ -16,6 +16,7 @@ class Org:
     metadata: Dict[str, Any]
     custom_role_mapping_name: Optional[str]
     created_at: Optional[int]
+    require_2fa_by: Optional[int]
 
     def __getitem__(self, key):
         return getattr(self, key)
@@ -54,6 +55,7 @@ class Organization:
     password_rotation_enabled: bool
     password_rotation_history_size: int
     password_rotation_period: int
+    require_2fa_by: Optional[int]
 
     def __getitem__(self, key):
         return getattr(self, key)
